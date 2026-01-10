@@ -1727,7 +1727,7 @@ where
 
     let forward = glue.getattr(pyo3::intern!(py, "forward"))?;
     locals.event_loop(py).call_method1(
-        pyo3::intern!(py, "call_soon"),
+        pyo3::intern!(py, "call_soon_threadsafe"),
         (
             forward,
             gen,
