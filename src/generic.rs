@@ -1725,25 +1725,19 @@ where
 
     let (tx, rx) = mpsc::channel(10);
 
+    let forward = glue.getattr(pyo3::intern!(py, "forward"))?;
     locals.event_loop(py).call_method1(
-        pyo3::intern!(py, "call_soon_threadsafe"),
+        pyo3::intern!(py, "call_soon"),
         (
-            locals
-                .event_loop(py)
-                .getattr(pyo3::intern!(py, "create_task"))?,
-            glue.call_method1(
-                pyo3::intern!(py, "forward"),
-                (
-                    gen,
-                    SenderGlue {
-                        locals,
-                        tx: Arc::new(Mutex::new(GenericSender {
-                            runtime: PhantomData::<R>,
-                            tx,
-                        })),
-                    },
-                ),
-            )?,
+            forward,
+            gen,
+            SenderGlue {
+                locals,
+                tx: Arc::new(Mutex::new(GenericSender {
+                    runtime: PhantomData::<R>,
+                    tx,
+                })),
+            },
         ),
     )?;
     Ok(rx)
